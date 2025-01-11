@@ -1,0 +1,9 @@
+
+{
+  plugins: {
+    rest: {
+      http_port: 8000,
+    },
+  },
+  mode: "router"
+}

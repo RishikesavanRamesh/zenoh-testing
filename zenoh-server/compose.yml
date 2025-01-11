@@ -1,0 +1,17 @@
+ services:
+  frontend-server:
+    image: test-frontend-app:latest
+    ports:
+      - 8085:80
+  
+  backend-server:
+    image: test-backend-nginx:latest
+
+
+  zenoh-router-server:
+    image: eclipse/zenoh-bridge-ros2dds
+    environment:
+      ROS_DISTRO: ${ROS_DISTRO:-humble}
+    command: -c /conf/zenoh-server-backend.json5
+    volumes:
+      - ./config/zenoh:/conf

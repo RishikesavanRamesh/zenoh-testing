@@ -1,0 +1,92 @@
+services:
+
+##########################################################################################
+#----------------------------------------ROBOT ONE---------------------------------------#
+##########################################################################################
+  bot1:
+    build: 
+      context: .
+      args:
+        ROS_DISTRO: ${ROS_DISTRO:-humble}  # You can pass ROS_DISTRO as an environment variable
+      dockerfile: Dockerfile.zenoh-client-ros-bot
+    environment:
+      - ROS_DOMAIN_ID=5
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+    command: sleep infinity
+    network_mode: service:zenoh-client1
+    depends_on:
+      - zenoh-client1
+
+  zenoh-client1:
+    image: eclipse/zenoh-bridge-ros2dds
+    environment:
+      ROS_DISTRO: ${ROS_DISTRO:-humble}
+    command: -c /conf/zenoh-client1.json5
+    volumes:
+      - ./config/zenoh:/conf
+    depends_on:
+      - zenoh-on-premise-router-server
+    ports:
+      - 9999:8000
+
+##########################################################################################
+#----------------------------------------ROBOT TWO---------------------------------------#
+##########################################################################################
+  bot2:
+    build: 
+      context: .
+      args:
+        ROS_DISTRO: ${ROS_DISTRO:-humble}  # You can pass ROS_DISTRO as an environment variable
+      dockerfile: Dockerfile.zenoh-client-ros-bot
+    environment:
+      - ROS_DOMAIN_ID=6
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+      - DISPLAY=:45 # ( see https://gist.github.com/RishikesavanRamesh/d8c085c958bc11e8562cd3db297e4eb8 )
+    command: sleep infinity
+    network_mode: service:zenoh-client2
+    depends_on:
+      - zenoh-client2
+
+  zenoh-client2:
+    image: eclipse/zenoh-bridge-ros2dds
+    environment:
+      ROS_DISTRO: ${ROS_DISTRO:-humble}
+    command: -c /conf/zenoh-client2.json5
+    volumes:
+      - ./config/zenoh:/conf
+    depends_on:
+      - zenoh-on-premise-router-server
+
+##########################################################################################
+#----------------------------------ON PREMISE ZENOH ROUTER-------------------------------#
+##########################################################################################
+
+  zenoh-on-premise-router-server:
+    image: eclipse/zenoh-bridge-ros2dds
+    environment:
+      ROS_DISTRO: ${ROS_DISTRO:-humble}
+    command: -c /conf/zenoh-on-premise-router-server.json5
+    volumes:
+      - ./config/zenoh:/conf
+
+# ##########################################################################################
+# #-------------------------------------FULLSTACK APP -------------------------------------#
+# ##########################################################################################
+
+#   frontend-server:
+#     image: test-frontend-app:latest
+#     ports:
+#       - 8085:80
+  
+#   backend-server:
+#     image: test-backend-app:latest
+#     environment:
+#       - ENTRYPOINT_URL='http://zenoh-cloud-router-server:8000'
+
+#   zenoh-cloud-router-server:
+#     image: eclipse/zenoh-bridge-ros2dds
+#     environment:
+#       ROS_DISTRO: ${ROS_DISTRO:-humble}
+#     command: -c /conf/zenoh-cloud-router-server.json5
+#     volumes:
+#       - ./config/zenoh:/conf

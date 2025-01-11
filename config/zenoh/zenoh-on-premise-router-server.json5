@@ -1,0 +1,6 @@
+{
+  mode: "router",
+  connect: {
+    endpoints: ["tcp/zenoh-cloud-router-server:7447"],
+  },
+}

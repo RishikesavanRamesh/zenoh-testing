@@ -1,0 +1,15 @@
+{
+  plugins: {
+    ros2dds: {
+      domain: 5,
+      reliable_routes_blocking: true,
+    },
+    rest: {
+      http_port: 8000,
+    },
+  },
+  mode: "client",
+  connect: {
+    endpoints: ["tcp/zenoh-on-premise-router-server:7447"],
+  },
+}
